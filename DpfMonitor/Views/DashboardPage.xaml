@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DpfMonitor.ViewModels"
+             xmlns:controls="clr-namespace:DpfMonitor.Controls"
+             x:Class="DpfMonitor.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="DPF"
+             BackgroundColor="{StaticResource PageBg}">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="TileTemplate" x:DataType="vm:ReadingTile">
+            <Border Style="{StaticResource Tile}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Label}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="{Binding Value}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <ScrollView x:Name="Scroller">
+        <VerticalStackLayout x:Name="Stack" Padding="16" Spacing="14">
+
+            <Label Text="{Binding ConnectionText}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+
+            <!-- Regeneration banner -->
+            <Border x:Name="RegenBanner" StrokeThickness="0" Padding="16" BackgroundColor="{Binding RegenColor}">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                <Border.Shadow><Shadow Brush="{Binding RegenColor}" Radius="18" Opacity="0.55" Offset="0,0" /></Border.Shadow>
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <controls:FlameView WidthRequest="34" HeightRequest="42" VerticalOptions="Center"
+                                            IsBurning="{Binding RegenActive}" IsVisible="{Binding RegenActive}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="{Binding RegenTitle}" FontSize="18" FontAttributes="Bold" TextColor="White" />
+                            <Label Text="{Binding RegenDetail}" FontSize="13" TextColor="White" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <controls:LedBarView HeightRequest="16" Segments="30" Value="{Binding SootValue}" Maximum="100"
+                                         OnColor="White" Pulse="True" IsVisible="{Binding RegenActive}" />
+                    <Label Text="Soot burning off…" FontSize="12" TextColor="White" IsVisible="{Binding RegenActive}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Health: hero gauge -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <controls:GaugeView HeightRequest="250" Title="DPF Health" Unit="/ 100"
+                                        Value="{Binding HealthValue}" Minimum="0" Maximum="100" MajorTicks="5"
+                                        Caption="{Binding HealthLevel}"
+                                        Zones="0:35:#E74C3C;35:60:#E67E22;60:80:#F1C40F;80:100.1:#2ECC71" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Findings}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FindingItem">
+                                <Grid ColumnDefinitions="4,*" ColumnSpacing="10">
+                                    <BoxView Color="{Binding Accent}" CornerRadius="2" />
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="{Binding Title}" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                        <Label Text="{Binding Detail}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding SootSource}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="Health is an estimate from live sensor data, not a workshop diagnosis." FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Soot LED bar -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="SOOT LOAD" Style="{StaticResource Section}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Soot.Value}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                    </Grid>
+                    <controls:LedBarView HeightRequest="34" Segments="24" Value="{Binding SootValue}" Maximum="120"
+                                         WarnAt="0.58" DangerAt="0.75" Pulse="{Binding RegenActive}" />
+                    <Label Text="{Binding SootCaption}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- DPF gauges -->
+            <Label Text="EXHAUST" Style="{StaticResource Section}" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                <Border Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="165" Title="Δ Pressure" Unit="kPa" Decimals="2"
+                                        Value="{Binding DeltaPValue}" Minimum="0" Maximum="10" MajorTicks="5"
+                                        Zones="0:3:#2ECC71;3:6:#F1C40F;6:10.1:#E74C3C" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="165" Title="Engine" Unit="rpm"
+                                        Value="{Binding RpmValue}" Minimum="0" Maximum="5000" MajorTicks="5" TickLabelScale="1000"
+                                        Zones="0:4000:#2F80ED;4000:5000.1:#E74C3C" />
+                </Border>
+                <Border Grid.Row="1" Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="165" Title="DPF In" Unit="°C"
+                                        Value="{Binding InletValue}" Minimum="0" Maximum="700" MajorTicks="7" TickLabelScale="100"
+                                        Zones="0:450:#2F80ED;450:700.1:#FF7A1A" />
+                </Border>
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="165" Title="DPF Out" Unit="°C"
+                                        Value="{Binding OutletValue}" Minimum="0" Maximum="700" MajorTicks="7" TickLabelScale="100"
+                                        Zones="0:450:#2F80ED;450:700.1:#FF7A1A" />
+                </Border>
+            </Grid>
+            <Label Text="Orange zone on the temperature dials = regeneration temperatures." FontSize="11" TextColor="{StaticResource TextSecondary}" />
+
+            <!-- Engine gauges -->
+            <Label Text="ENGINE" Style="{StaticResource Section}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="112" Title="Coolant" Unit="°C"
+                                        Value="{Binding CoolantValue}" Minimum="40" Maximum="120" MajorTicks="4"
+                                        Zones="40:70:#2F80ED;70:105:#2ECC71;105:120.1:#E74C3C" />
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="112" Title="Battery" Unit="V" Decimals="1"
+                                        Value="{Binding VoltageValue}" Minimum="10" Maximum="15" MajorTicks="5"
+                                        Zones="10:11.8:#E74C3C;11.8:12.4:#F1C40F;12.4:14.8:#2ECC71;14.8:15.1:#E74C3C" />
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource GaugeCard}">
+                    <controls:GaugeView HeightRequest="112" Title="Fuel" Unit="%"
+                                        Value="{Binding FuelValue}" Minimum="0" Maximum="100" MajorTicks="4"
+                                        Zones="0:15:#E74C3C;15:25:#F1C40F;25:100.1:#2ECC71" />
+                </Border>
+            </Grid>
+
+            <!-- Stat chips -->
+            <Label Text="STATS" Style="{StaticResource Section}" />
+            <FlexLayout Wrap="Wrap" JustifyContent="SpaceBetween"
+                        BindableLayout.ItemsSource="{Binding StatTiles}" BindableLayout.ItemTemplate="{StaticResource TileTemplate}" />
+
+            <!-- Forced regen -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="FORCED REGENERATION" Style="{StaticResource Section}" />
+                    <Label Text="{Binding ProfileName, StringFormat='Profile: {0}'}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="{Binding ForcedRegenUnavailableReason}" TextColor="{StaticResource Warning}" FontSize="13">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ForcedRegenAvailable}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Checks}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CheckItem">
+                                <Grid ColumnDefinitions="22,*,Auto" ColumnSpacing="6">
+                                    <Ellipse WidthRequest="10" HeightRequest="10" Fill="{Binding Accent}" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Name}" TextColor="{StaticResource TextPrimary}" />
+                                    <Label Grid.Column="2" Text="{Binding Detail}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="End" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Button Text="Start forced regeneration" Command="{Binding StartForcedRegenCommand}" BackgroundColor="{StaticResource Regen}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding ForcedRegenRunning}" Value="True">
+                                <Setter Property="IsVisible" Value="False" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Stop regeneration" Command="{Binding StopForcedRegenCommand}" BackgroundColor="{StaticResource Danger}"
+                            IsVisible="{Binding ForcedRegenRunning}" />
+                    <Label Text="{Binding ForcedRegenStatus}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

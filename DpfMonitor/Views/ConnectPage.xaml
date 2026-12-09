@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DpfMonitor.ViewModels"
+             xmlns:svc="clr-namespace:DpfMonitor.Services"
+             xmlns:controls="clr-namespace:DpfMonitor.Controls"
+             x:Class="DpfMonitor.Views.ConnectPage"
+             x:DataType="vm:ConnectViewModel"
+             Title="Connect"
+             BackgroundColor="{StaticResource PageBg}">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16" RowSpacing="12">
+        <Border Style="{StaticResource Card}" IsVisible="{Binding IsConnected}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Label Text="{Binding ConnectedText}" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Disconnect" Command="{Binding DisconnectCommand}" BackgroundColor="{StaticResource Danger}" />
+            </Grid>
+        </Border>
+
+        <Label Grid.Row="1" Text="{Binding StatusText}" TextColor="{StaticResource TextSecondary}" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Button Text="Scan for adapters" Command="{Binding ScanCommand}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsScanning}" Value="True">
+                        <Setter Property="Text" Value="Stop scanning" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <controls:RadarView Grid.Column="1" WidthRequest="40" HeightRequest="40" VerticalOptions="Center"
+                                IsVisible="False" IsActive="False">
+                <controls:RadarView.Triggers>
+                    <DataTrigger TargetType="controls:RadarView" Binding="{Binding IsScanning}" Value="True">
+                        <Setter Property="IsVisible" Value="True" />
+                        <Setter Property="IsActive" Value="True" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="controls:RadarView" Binding="{Binding IsBusy}" Value="True">
+                        <Setter Property="IsVisible" Value="True" />
+                        <Setter Property="IsActive" Value="True" />
+                    </DataTrigger>
+                </controls:RadarView.Triggers>
+            </controls:RadarView>
+        </Grid>
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Devices}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="svc:ObdDeviceInfo">
+                    <Border Style="{StaticResource Card}" controls:Fx.PopIn="True">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ConnectCommand, Source={RelativeSource AncestorType={x:Type vm:ConnectViewModel}}, x:DataType=vm:ConnectViewModel}"
+                                                  CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding KindLabel}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

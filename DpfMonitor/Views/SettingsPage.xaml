@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DpfMonitor.ViewModels"
+             xmlns:dpf="clr-namespace:DpfMonitor.Core.Dpf;assembly=DpfMonitor.Core"
+             x:Class="DpfMonitor.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Vehicle profile"
+             BackgroundColor="{StaticResource PageBg}">
+    <ScrollView>
+        <VerticalStackLayout x:Name="Stack" Padding="16" Spacing="14">
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Startup sound" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="V8 cranking when the app opens (follows the silent switch on iPhone)." FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding StartupSoundEnabled}" OnColor="{StaticResource Accent}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="VEHICLE PROTOCOL" Style="{StaticResource Section}" />
+                    <Picker ItemsSource="{Binding ProtocolOptions}" SelectedItem="{Binding SelectedProtocol}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=vm:ProtocolOption}"
+                            TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="{Binding ProtocolStatus}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="ACTIVE PROFILE" Style="{StaticResource Section}" />
+                    <Picker ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=dpf:ManufacturerProfile}"
+                            TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="{Binding ProfileDetails}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="CUSTOM PROFILE (JSON)" Style="{StaticResource Section}" />
+                    <Label FontSize="12" TextColor="{StaticResource TextSecondary}"
+                           Text="Soot load and forced regeneration use manufacturer-specific UDS identifiers (mode 22 DIDs, routine control 31 01). Enter only identifiers verified for your exact engine ECU – wrong values can start unintended ECU routines." />
+                    <Editor Text="{Binding CustomJson}" AutoSize="TextChanges" MinimumHeightRequest="260"
+                            FontFamily="Courier" FontSize="12" TextColor="{StaticResource TextPrimary}"
+                            BackgroundColor="{StaticResource PageBg}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    <Label Text="{Binding ValidationText}" TextColor="{Binding ValidationColor}" FontSize="13" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button Text="Save" Command="{Binding SaveCustomCommand}" />
+                        <Button Grid.Column="1" Text="Example" Command="{Binding LoadDemoIntoEditorCommand}" BackgroundColor="{StaticResource Neutral}" />
+                        <Button Grid.Column="2" Text="Reset" Command="{Binding ResetCustomCommand}" BackgroundColor="{StaticResource Neutral}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

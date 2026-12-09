@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DpfMonitor.Core/DpfMonitor.Core.csproj" />
+  <Project Path="DpfMonitor.Tests/DpfMonitor.Tests.csproj" />
+  <Project Path="DpfMonitor/DpfMonitor.csproj" />
+</Solution>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="DpfMonitor.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:DpfMonitor.Views"
+    Title="DPF Monitor"
+    Shell.BackgroundColor="{StaticResource PageBg}"
+    Shell.ForegroundColor="{StaticResource TextPrimary}"
+    Shell.TitleColor="{StaticResource TextPrimary}"
+    Shell.TabBarBackgroundColor="{StaticResource CardBg}"
+    Shell.TabBarForegroundColor="{StaticResource Accent}"
+    Shell.TabBarTitleColor="{StaticResource Accent}"
+    Shell.TabBarUnselectedColor="{StaticResource TextSecondary}">
+
+    <TabBar>
+        <ShellContent Title="Connect" Route="connect" ContentTemplate="{DataTemplate views:ConnectPage}" Icon="tab_connect.png" />
+        <ShellContent Title="DPF" Route="dashboard" ContentTemplate="{DataTemplate views:DashboardPage}" Icon="tab_dpf.png" />
+        <ShellContent Title="Emissions" Route="emissions" ContentTemplate="{DataTemplate views:EmissionsPage}" Icon="tab_emissions.png" />
+        <ShellContent Title="Profile" Route="settings" ContentTemplate="{DataTemplate views:SettingsPage}" Icon="tab_profile.png" />
+    </TabBar>
+</Shell>

@@ -1,0 +1,66 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>DpfMonitor</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<!-- CommunityToolkit.Mvvm 8.4 only generates [ObservableProperty] partial properties with LangVersion preview -->
+		<LangVersion>preview</LangVersion>
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>DPF Monitor</ApplicationTitle>
+		<ApplicationId>com.kosmilab.dpfmonitor</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+	<!-- CarPlay: the entitlement is only valid on a device with an Apple-granted CarPlay entitlement (paid account).
+	     It is enabled automatically for simulator builds; pass -p:EnableCarPlay=true for device builds once Apple approves it. -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<EnableCarPlay Condition="'$(EnableCarPlay)' == '' And $(RuntimeIdentifier.StartsWith('iossimulator'))">true</EnableCarPlay>
+		<CodesignEntitlements Condition="'$(EnableCarPlay)' == 'true'">Platforms\iOS\Entitlements.CarPlay.plist</CodesignEntitlements>
+		<!-- Simulator: ad-hoc sign so the entitlements are embedded without a certificate -->
+		<CodesignKey Condition="$(RuntimeIdentifier.StartsWith('iossimulator'))">-</CodesignKey>
+	</PropertyGroup>
+
+	<!-- iOS: free Apple account (Personal Team) automatic signing for device builds -->
+	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<CodesignKey Condition="'$(RuntimeIdentifier)' == 'ios-arm64'">Apple Development</CodesignKey>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#14181F" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#14181F" BaseSize="340,340" />
+		<MauiImage Include="Resources\Images\*" />
+		<!-- Intro layers line up with the splash, so they share its size -->
+		<MauiImage Update="Resources\Images\intro_*.svg" BaseSize="340,340" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+		<PackageReference Include="Plugin.BLE" Version="3.2.1" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<!-- 1.7.0.1 matches the AndroidX Lifecycle 2.9.x that MAUI 10.0.20 pins; newer bindings conflict -->
+		<PackageReference Include="Xamarin.AndroidX.Car.App.App" Version="1.7.0.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\DpfMonitor.Core\DpfMonitor.Core.csproj" />
+	</ItemGroup>
+
+</Project>
